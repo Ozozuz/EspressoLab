@@ -1,0 +1,9 @@
+android/.build/
+dist/
+.env
+.env.*
+
+*.md
+*.markdown
+/test/
+/android/test/

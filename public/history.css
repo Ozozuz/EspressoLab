@@ -1,0 +1,144 @@
+.history-heading,
+.history-title,
+.history-shot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.history-count {
+  font: 400 1.7rem var(--display);
+  color: var(--accent);
+}
+.history-count small {
+  font:
+    500 0.84rem "DM Sans",
+    sans-serif;
+}
+.history-label {
+  display: block;
+  max-width: 485px;
+  margin: 18px 0 26px;
+}
+.history-overview {
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 10px;
+  margin: 18px 0;
+}
+.history-overview table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.85rem;
+  margin-top: 12px;
+  table-layout: fixed;
+}
+.history-overview td,
+.history-overview th {
+  padding: 5px 0;
+}
+.history-overview th:first-child {
+  width: 35%;
+}
+.history-section,
+.history-insights {
+  margin-bottom: 26px;
+}
+.history-title span,
+.history-compare,
+.history-shot-top {
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.history-tabs,
+.history-points {
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  margin-top: 14px;
+}
+.history-tabs {
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+}
+.history-tabs button {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.history-tabs button.selected {
+  color: var(--accent);
+  border-bottom: 3px solid currentColor;
+}
+.history-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.history-chart circle {
+  cursor: pointer;
+}
+.history-chart-caption,
+.history-shot p,
+.history-insights p {
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+.history-points {
+  gap: 6px;
+  max-width: 90vw;
+}
+.history-points button {
+  min-width: 42px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+.history-points button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.history-insights p {
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.history-shot {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.history-shot-top {
+  margin-bottom: 12px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.history-shot-top b {
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+.history-shot strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.history-note {
+  white-space: pre-wrap;
+  font-style: italic;
+  color: var(--ink);
+}
+.history-compare {
+  float: right;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  min-height: 38px;
+  margin: -8px 0 0 8px;
+}
+.history-empty {
+  max-width: 500px;
+}
+.history-empty button {
+  margin-top: 10px;
+}
+@media (max-width: 365px) {
+  .history-tabs button {
+    font-size: 0.79rem;
+  }
+}
