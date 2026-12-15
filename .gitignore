@@ -4,6 +4,7 @@ dist/
 .env.*
 
 *.md
+!/README.md
 *.markdown
 /test/
 /android/test/
