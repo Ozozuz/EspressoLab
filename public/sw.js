@@ -1,4 +1,4 @@
-const CACHE = "espresso-lab-v9";
+const CACHE = "espresso-lab-v10";
 const ASSETS = [
   "./",
   "./index.html",

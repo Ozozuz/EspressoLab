@@ -328,3 +328,11 @@
   top: auto;
   bottom: 1px;
 }
+#water {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  scroll-margin-top: 18px;
+}
+#tools-recipes a {
+  color: var(--accent);
+}

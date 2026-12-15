@@ -3,6 +3,24 @@ import { rangeChart, sensations } from "./guide.js";
 import { formatNumber as n, tastes } from "./it.js";
 import { esc, icon } from "./ui.js";
 
+function startingTemperature(roast) {
+  const [, , min, max] = ranges[roast];
+  return min == null ? 92 : Math.round((min + max) / 2);
+}
+
+export function temperatureEffect(roast, degrees) {
+  const [, , min, max] = ranges[roast];
+  const start = startingTemperature(roast);
+  const reference = min == null
+    ? "Tostatura sconosciuta. Parti da 92 °C come prova."
+    : `Fascia indicativa per la tostatura ${roast.toLowerCase()} · ${min}–${max} °C.`;
+  if (degrees < start)
+    return `${reference} Rispetto a ${start} °C, l’acqua più fresca può attenuare l’amaro. Se il sorso diventa aspro, risali di 1 °C.`;
+  if (degrees > start)
+    return `${reference} Rispetto a ${start} °C, l’acqua più calda può attenuare l’asprezza. Se l’amaro copre la dolcezza, scendi di 1 °C.`;
+  return `${reference} Se il caffè è equilibrato, resta qui. Troppo amaro? Prova ${start - 1} °C. Troppo aspro? Prova ${start + 1} °C.`;
+}
+
 function recipes(dose, roast) {
   return `<table>
     <thead><tr><th>Tostatura</th><th>Rapporto</th><th>Partenza</th><th>Acqua</th></tr></thead>
@@ -74,7 +92,7 @@ export function renderTools(root, state) {
           <h1>Ricette per tostatura</h1>
           <p>${esc(coffee.name)} · <b>${n(dose)} g nel filtro</b></p>
           ${recipes(dose, roast)}
-          <p>Le dosi sono indicative. A 1:2 raccogli in tazza il doppio del peso del macinato.</p>
+          <p>Le temperature si riferiscono all’acqua durante l’erogazione. <a href="#water">Come cambia il gusto?</a></p>
         </section>
         <section class="tools-last">
           <h2>${last ? "Ultima estrazione" : "La tua fascia di partenza"}</h2>
@@ -110,17 +128,29 @@ export function renderTools(root, state) {
           <p id="yield-effect" aria-live="polite"></p>
           <label>Macinatura <b id="grind-value"></b><input type="range" id="tool-grind" min="0" max="2" step="1" value="1"></label>
           <p id="grind-effect"></p>
+          <div id="water">
+            <h3>Temperatura dell’acqua</h3>
+            <p>Il calore può cambiare la velocità con cui le sostanze del caffè si sciolgono nell’acqua. Una tostatura chiara tende a cedere meno facilmente i suoi aromi, perciò spesso si parte con acqua più calda.</p>
+            <label>Acqua in erogazione <b id="temp-value"></b><input type="range" id="tool-temp" min="85" max="98" step="1"></label>
+            <p id="temp-effect" aria-live="polite"></p>
+            <p>Prima trova il peso in tazza che preferisci. Poi cambia solo la temperatura, lasciando invariati dose, macinatura e peso in tazza. Se la macchina non è regolabile, lavora sul peso in tazza.</p>
+          </div>
         </section>
         ${compass()}
       </div>
     </div>
   </section>`;
   const el = (id) => root.querySelector("#" + id);
-  function update() {
+  function update(event) {
     const d = +el("tool-dose").value,
       r = +el("tool-ratio").value,
       g = +el("tool-grind").value;
     const type = el("tool-roast2").value;
+    if (!event || event.target === el("tool-roast2"))
+      el("tool-temp").value = startingTemperature(type);
+    const degrees = +el("tool-temp").value;
+    el("temp-value").textContent = degrees + " °C";
+    el("temp-effect").textContent = temperatureEffect(type, degrees);
     el("roast-effect").textContent = roastNotes[type];
     el("dose-value").textContent = n(d) + " g";
     el("ratio-value").textContent = "1:" + n(r);
@@ -140,7 +170,7 @@ export function renderTools(root, state) {
         : r < low
           ? `Il sorso tende a essere più intenso. Se senti aspro, lascia scendere il caffè fino a ${n(low * d)} g.`
           : "Sei nella fascia di partenza. Sposta il rapporto a destra per raccogliere più caffè. L’acqua può estrarre più aromi e il sorso diventa più diluito.";
-    for (const id of ["grind", "dose", "ratio"])
+    for (const id of ["grind", "dose", "ratio", "temp"])
       el("tool-" + id).setAttribute(
         "aria-valuetext",
         el(id + "-value").textContent,
