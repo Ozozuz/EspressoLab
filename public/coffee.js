@@ -309,7 +309,7 @@ function setupAISettings(root, actions) {
     if (type === "connect") {
       const login = ++attempt;
       statusEl.textContent =
-        "Accesso in corso: completa l’autorizzazione nel browser e torna qui.";
+        "Completa l’accesso nel browser entro due minuti. Se necessario, tocca “Torna a Espresso Lab”.";
       modelsEl.innerHTML = "";
       button("Aggiorna stato", () => update());
       button("Annulla collegamento", () => update("cancel"));
@@ -340,7 +340,7 @@ function setupAISettings(root, actions) {
       const connected =
         status.connected && status.authorized && !status.pending;
       statusEl.textContent = status.pending
-        ? "Accesso in corso: completa l’autorizzazione nel browser e torna qui."
+        ? "Completa l’accesso nel browser entro due minuti. Se necessario, tocca “Torna a Espresso Lab”."
         : connected
           ? `Collegato${status.email ? ` · ${status.email}` : ""}`
           : status.connected

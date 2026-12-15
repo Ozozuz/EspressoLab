@@ -1,7 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="net.espressolab.app" android:versionCode="8" android:versionName="1.3.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="net.espressolab.app" android:versionCode="9" android:versionName="1.3.3">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <application android:label="Espresso Lab" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:networkSecurityConfig="@xml/network_security_config" android:usesCleartextTraffic="false" android:allowBackup="false">
-    <activity android:windowSoftInputMode="adjustResize" android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+    <service android:name=".LoginService" android:foregroundServiceType="shortService" android:exported="false"/>
+    <activity android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="espressolab" android:host="login" android:path="/done"/>
+      </intent-filter>
+    </activity>
   </application>
 </manifest>

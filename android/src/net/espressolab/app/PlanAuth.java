@@ -266,7 +266,12 @@ public final class PlanAuth {
       g = ++generation;
       previous = newAccount ? null : active();
     }
+    Intent service = new Intent(context, LoginService.class);
     try {
+      synchronized (this) {
+        ensureAttempt(g);
+        context.startService(service);
+      }
       String state = randomString(32), nonce = randomString(32), verifier = randomString(48);
       String redirect = "http://127.0.0.1:" + server.getLocalPort() + "/auth/callback";
       String client = previous == null ? "" : previous.optString("clientId", "");
@@ -306,7 +311,7 @@ public final class PlanAuth {
           new Intent(Intent.ACTION_VIEW, Uri.parse(ISSUER + "/api/accounts/authorize?" + form(p)));
       intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
       context.startActivity(intent);
-      long deadline = System.currentTimeMillis() + 600000;
+      long deadline = System.currentTimeMillis() + 140000;
       while (System.currentTimeMillis() < deadline) {
         ensureAttempt(g);
         Socket socket;
@@ -435,6 +440,7 @@ public final class PlanAuth {
         if (generation == g) {
           pending = false;
           listener = null;
+          context.stopService(service);
         }
       }
       try {
@@ -469,11 +475,14 @@ public final class PlanAuth {
 
   private static void respond(Socket s, boolean ok) {
     try {
-      byte[] b =
-          ("<!doctype html><meta charset=\"utf-8\"><title>Espresso Lab</title><p>"
-                  + (ok ? "Account collegato." : "Collegamento non completato.")
-                  + " Puoi tornare a Espresso Lab.</p>")
-              .getBytes(StandardCharsets.UTF_8);
+      String back = "intent://login/done#Intent;scheme=espressolab;package=net.espressolab.app;end";
+      byte[] b = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'>"
+          + "<title>Espresso Lab</title>"
+          + (ok ? "<meta http-equiv=refresh content=\"0;url=" + back + "\">" : "")
+          + "<style>body{background:#1e1916;color:#f4e9dc;text-align:center;padding:16vh 1em;font:18px system-ui}"
+          + "a{display:inline-block;background:#e5a487;color:#30231d;padding:15px 20px;border-radius:12px;text-decoration:none}</style>"
+          + "<h2>Espresso Lab</h2><p>" + (ok ? "Account collegato." : "Collegamento non completato.")
+          + "</p><a href='" + back + "'>Torna a Espresso Lab</a>").getBytes(StandardCharsets.UTF_8);
       OutputStream o = s.getOutputStream();
       o.write(
           ("HTTP/1.1 "
@@ -482,7 +491,7 @@ public final class PlanAuth {
                   + "Content-Type: text/html; charset=utf-8\r\n"
                   + "Cache-Control: no-store\r\n"
                   + "Referrer-Policy: no-referrer\r\n"
-                  + "Content-Security-Policy: default-src 'none'; frame-ancestors 'none'\r\n"
+                  + "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'\r\n"
                   + "X-Content-Type-Options: nosniff\r\n"
                   + "Connection: close\r\n"
                   + "Content-Length: "
@@ -496,6 +505,7 @@ public final class PlanAuth {
   }
 
   public synchronized void cancel() {
+    if (pending) context.stopService(new Intent(context, LoginService.class));
     generation++;
     pending = false;
     if (listener != null)

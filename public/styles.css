@@ -548,3 +548,47 @@ details[open] .note-label:after {
     display: none;
   }
 }
+
+@supports (appearance: base-select) {
+  select, select::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    gap: 8px;
+  }
+  select::picker-icon {
+    color: var(--accent);
+  }
+  select::picker(select) {
+    margin-block: 4px;
+    max-height: 55dvh;
+    padding: 5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px #170f0b38;
+    overscroll-behavior: contain;
+  }
+  select option {
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    gap: 10px;
+    font: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  select option:is(:checked, :focus-visible, :hover) {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  select option:checked {
+    font-weight: 700;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
