@@ -15,13 +15,13 @@ export function resetBrew() {
   if (running) clearInterval(running.id);
   running = null;
 }
-function initial(coffee, shots) {
+function initial(shots) {
   const last = shots.at(-1);
   return {
     grind: last?.grind ?? "",
     time: last?.time ?? "",
-    dose: last?.dose ?? coffee.recipe?.dose ?? "",
-    out: last ? (last.out ?? "") : (coffee.recipe?.out ?? ""),
+    dose: last?.dose ?? "",
+    out: last?.out ?? "",
     taste: "",
     note: "",
   };
@@ -43,7 +43,7 @@ export function renderBrew(root, state, actions) {
     running = null;
   }
   if (draftCoffee !== coffee.id) {
-    draft = initial(coffee, shots);
+    draft = initial(shots);
     if (!draft.grind) draft.grind = state.shots.at(-1)?.grind ?? "";
     if (!draft.dose) draft.dose = state.settings?.basket || "";
     draftCoffee = coffee.id;

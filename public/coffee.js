@@ -49,10 +49,10 @@ export function renderCoffee(root, state, actions) {
   const recentShots = shots.slice(-10);
   const best = favorite(shots);
   const recommendation = shots.length ? recommend(shots.at(-1), coffee, shots.slice(0, -1)) : null;
-  root.innerHTML = `<section class="coffee-page"><div class="columns"><div class="stack"><div class="row"><h1>Caffè</h1><button class="secondary" id="coffee-add">+ Nuovo caffè</button></div><label>Caffè attivo<select id="coffee-select">${state.coffees.map((c) => `<option value="${esc(c.id)}" ${c.id === coffee.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label><form id="coffee-form" class="panel stack"><h2>Scheda del caffè</h2>${coffee.photo ? `<img class="coffee-photo" src="${esc(coffee.photo)}" alt="Foto del caffè">` : ""}<label>Nome<input name="name" required maxlength="100" value="${esc(coffee.name)}"></label><label>Tostatura<select name="roast">${options(roasts, coffee.roast)}</select></label><details><summary>Ricetta iniziale</summary><div class="row"><label>Dose (g)<input name="recipeDose" type="number" min="0.1" step="0.1" value="${esc(coffee.recipe?.dose ?? "")}"></label><label>In tazza (g)<input name="recipeOut" type="number" min="0.1" step="0.1" value="${esc(coffee.recipe?.out ?? "")}"></label></div></details><label>Foto facoltativa<input name="photo" type="file" accept="image/*"></label>${coffee.photo ? '<label><input type="checkbox" name="removePhoto"> Rimuovi foto</label>' : ""}<button class="primary">Salva caffè</button>${state.coffees.length > 1 ? '<button type="button" id="coffee-delete">Elimina caffè</button>' : ""}</form></div><div><div class="panel preferred"><h2>Ricetta preferita</h2>${best ? `<p>${esc(best.dose)} g → ${esc(best.out ?? "—")} g · ${esc(best.time)} s · ${esc(best.taste)}</p>` : '<p class="muted">Qui ritrovi l’ultima tazza perfetta o, in alternativa, equilibrata.</p>'}</div><div id="ai-gate" class="panel ai-gate" aria-live="polite"><p>Verifica del collegamento ChatGPT…</p></div><div id="ai-features" class="stack" hidden><details class="panel"><summary>Stima la tostatura con AI</summary><p class="muted">Fotografa la scala di tostatura sulla confezione oppure i chicchi in luce naturale, senza flash. Puoi correggere la stima prima di salvare.</p><form id="recognize" class="stack"><label>Foto<input type="file" name="image" accept="image/*" required></label><label><input type="checkbox" name="consent" required> Acconsento a inviare foto e testo a OpenAI.</label><button class="secondary">Analizza foto</button></form><div id="recognition-result" aria-live="polite"></div></details><details class="panel"><summary>Espresso Coach AI</summary><p class="muted">Puoi fare domande di seguito. La chat si azzera quando cambi scheda, cambi caffè o salvi la scheda del caffè.</p>
+  root.innerHTML = `<section class="coffee-page"><div class="columns"><div class="stack"><div class="row"><h1>Caffè</h1><button class="secondary" id="coffee-add">+ Nuovo caffè</button></div><label>Caffè attivo<select id="coffee-select">${state.coffees.map((c) => `<option value="${esc(c.id)}" ${c.id === coffee.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label><form id="coffee-form" class="panel stack"><h2>Scheda del caffè</h2>${coffee.photo ? `<img class="coffee-photo" src="${esc(coffee.photo)}" alt="Foto del caffè">` : ""}<label>Nome<input name="name" required maxlength="100" value="${esc(coffee.name)}"></label><label>Tostatura<select name="roast">${options(roasts, coffee.roast)}</select></label><label>Foto facoltativa<input name="photo" type="file" accept="image/*"></label>${coffee.photo ? '<label><input type="checkbox" name="removePhoto"> Rimuovi foto</label>' : ""}<button class="primary">Salva caffè</button>${state.coffees.length > 1 ? '<button type="button" id="coffee-delete">Elimina caffè</button>' : ""}</form></div><div><div class="panel preferred"><h2>Ricetta preferita</h2>${best ? `<p>${esc(best.dose)} g → ${esc(best.out ?? "—")} g · ${esc(best.time)} s · ${esc(best.taste)}</p>` : '<p class="muted">Qui ritrovi l’ultima tazza perfetta o, in alternativa, equilibrata.</p>'}</div><div id="ai-gate" class="panel ai-gate" aria-live="polite"><p>Verifica del collegamento ChatGPT…</p></div><div id="ai-features" class="stack" hidden><details class="panel"><summary>Stima la tostatura con AI</summary><p class="muted">Fotografa la scala di tostatura sulla confezione oppure i chicchi in luce naturale, senza flash. Puoi correggere la stima prima di salvare.</p><form id="recognize" class="stack"><label>Foto<input type="file" name="image" accept="image/*" required></label><label><input type="checkbox" name="consent" required> Acconsento a inviare foto e testo a OpenAI.</label><button class="secondary">Analizza foto</button></form><div id="recognition-result" aria-live="polite"></div></details><details class="panel"><summary>Espresso Coach AI</summary><p class="muted">Puoi fare domande di seguito. La chat si azzera quando cambi scheda, cambi caffè o salvi la scheda del caffè.</p>
 <details><summary>Dati inviati a ogni domanda</summary>
 <p>${esc(coffee.name)} · tostatura ${esc(coffee.roast.toLowerCase())} · filtro ${state.settings.diameter} mm · cestello ${state.settings.basket} g.</p>
-<p>${recentShots.length ? `Estrazioni recenti di questo caffè (${recentShots.length} su ${shots.length}), con note e ultimo consiglio.` : "Nessuna estrazione registrata."} ${best ? "È inclusa la ricetta preferita." : ""} ${coffee.recipe ? "È inclusa la ricetta iniziale." : ""}</p>
+<p>${recentShots.length ? `Estrazioni recenti di questo caffè (${recentShots.length} su ${shots.length}), con note e ultimo consiglio.` : "Nessuna estrazione registrata."} ${best ? "È inclusa la ricetta preferita." : ""}</p>
 <p>Invio anche gli ultimi 5 scambi di questa chat. Foto, altri caffè e conversazioni personali di ChatGPT restano esclusi.</p></details>
 <button type="button" id="reset-chat" hidden>Nuova conversazione</button><p class="muted" id="chat-state">Prima domanda</p><div id="coach-log" aria-live="polite"></div><form id="coach-form" class="stack"><label>La tua domanda<textarea name="question" required></textarea></label><label><input type="checkbox" name="consent" required> Acconsento all’invio dei dati indicati a OpenAI.</label><button class="secondary">Chiedi al coach</button></form></details></div></div></div></section>`;
   const gate = root.querySelector("#ai-gate"),
@@ -121,14 +121,6 @@ export function renderCoffee(root, state, actions) {
         roast: f.roast.value,
       };
       if (!updated.name) throw new Error("Inserisci un nome.");
-      if (f.recipeDose.value || f.recipeOut.value) {
-        if (!Number(f.recipeDose.value) || !Number(f.recipeOut.value))
-          throw new Error("Completa entrambi i valori della ricetta.");
-        updated.recipe = {
-          dose: Number(f.recipeDose.value),
-          out: Number(f.recipeOut.value),
-        };
-      } else delete updated.recipe;
       if (photo) updated.photo = photo;
       else delete updated.photo;
       if (
@@ -142,48 +134,52 @@ export function renderCoffee(root, state, actions) {
       actions.toast(error.message);
     }
   };
+  const clearEstimate = () => root.querySelector("#recognition-result").replaceChildren();
+  root.querySelector("#coffee-form").roast.onchange = clearEstimate;
+  root.querySelector("#recognize [name=image]").onchange = clearEstimate;
   root.querySelector("#recognize").onsubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget,
       button = form.querySelector("button");
     button.disabled = true;
     try {
-      root.querySelector("#recognition-result").replaceChildren();
-      const image = await compressed(form.image.files[0]);
-      if (!form.isConnected) return;
+      clearEstimate();
+      const file = form.image.files[0];
+      const image = await compressed(file);
+      if (!form.isConnected || form.image.files[0] !== file || !form.consent.checked) return;
       const text = await ai({
         type: "recognition",
-        context: `Determina soprattutto la tostatura. Cestello da ${state.settings.basket} g.`,
+        context: "Determina solo la tostatura e spiega brevemente la valutazione.",
         image,
       });
       const data = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
-      if (!form.isConnected) return;
+      if (!form.isConnected || form.image.files[0] !== file) return;
       const result = root.querySelector("#recognition-result");
       if (!result) return;
       const roast = roasts.find((value) => value.toLowerCase() === String(data.roast).trim().toLowerCase());
       const known = roast && roast !== "Sconosciuta";
-      const recipe = Number(data.dose) > 0 && Number(data.out) > 0;
-      const name = typeof data.name === "string" ? data.name.trim().slice(0, 100) : "";
-      result.innerHTML = `<h3>${known ? (data.source === "etichetta" ? "Tostatura dichiarata" : "Tostatura stimata") + " · " + roast : "Tostatura incerta"}</h3>
-        <p>${esc(data.why || "")}</p>
-        ${!known ? "<p>Prova una foto ravvicinata dei chicchi su carta bianca, in luce naturale.</p>" : ""}
-        ${data.label ? `<p>${esc(data.label)}</p>` : ""}
-        ${recipe ? `<p>Ricetta indicativa · ${esc(data.dose)} g → ${esc(data.out)} g</p>` : ""}
-        ${name ? `<label><input type="checkbox" id="use-name"> Usa il nome ${esc(name)}</label>` : ""}
-        ${recipe ? '<label><input type="checkbox" id="use-recipe"> Usa la ricetta</label>' : ""}
-        <button class="secondary" type="button">Applica alla scheda</button>`;
-      result.querySelector("button").onclick = () => {
-        const f = root.querySelector("#coffee-form");
-        if (result.querySelector("#use-name")?.checked)
-          f.elements.namedItem("name").value = name;
-        if (known) f.roast.value = roast;
-        if (result.querySelector("#use-recipe")?.checked) {
-          f.recipeDose.value = data.dose;
-          f.recipeOut.value = data.out;
-          f.querySelector("details").open = true;
-        }
-        f.scrollIntoView({ behavior: "smooth" });
-      };
+      const field = root.querySelector("#coffee-form").roast;
+      const title = data.source === "etichetta" ? "Tostatura dichiarata" : "Tostatura stimata";
+      result.innerHTML = `<h3>${known ? title + " · " + roast : "Tostatura incerta"}</h3>
+        <p>${esc(data.why || "")}</p>`;
+      if (!known) {
+        result.insertAdjacentHTML("beforeend", "<p>Prova una foto ravvicinata dei chicchi su carta bianca, in luce naturale.</p>");
+      } else if (field.value === roast) {
+        result.insertAdjacentHTML("beforeend", '<p class="muted">La scheda indica già questa tostatura.</p>');
+      } else {
+        const apply = document.createElement("button");
+        apply.type = "button";
+        apply.className = "secondary";
+        apply.textContent = "Imposta tostatura " + roast.toLowerCase();
+        apply.onclick = () => {
+          field.value = roast;
+          result.replaceChildren();
+          field.focus({ preventScroll: true });
+          field.scrollIntoView({ block: "center", behavior: "smooth" });
+          actions.toast("Controlla la tostatura e salva il caffè.");
+        };
+        result.append(apply);
+      }
     } catch (error) {
       actions.toast(error.message || "Analisi non riuscita.");
     } finally {
@@ -210,7 +206,7 @@ export function renderCoffee(root, state, actions) {
       reset.disabled = true;
       const { diameter, basket } = state.settings;
       const context = JSON.stringify({
-        coffee: { name: coffee.name, roast: coffee.roast, recipe: coffee.recipe },
+        coffee: { name: coffee.name, roast: coffee.roast },
         equipment: { diameter, basket },
         recentShots,
         best,

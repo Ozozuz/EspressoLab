@@ -74,9 +74,9 @@ export function renderTools(root, state) {
   const coffee = state.coffees.find((c) => c.id === state.activeId);
   const shots = state.shots.filter((s) => s.coffeeId === coffee.id);
   const last = shots.at(-1);
-  const dose = last?.dose ?? coffee.recipe?.dose ?? state.settings.basket;
+  const dose = last?.dose ?? state.settings.basket;
   const roast = coffee.roast;
-  const startingOut = last ? last.out : coffee.recipe?.out;
+  const startingOut = last?.out;
   const initialRatio = startingOut
     ? startingOut / dose
     : starts[roast];
