@@ -12,7 +12,7 @@ Espresso Lab is a tiny Android app for remembering what you did to the beans and
 
 <p align="center">
   <img src="docs/Brew-scuro.png" width="31%" alt="Logging an espresso in dark mode">
-  <img src="docs/Ricette.png" width="31%" alt="Roast recipes and the last shot on the ratio scale">
+  <img src="docs/Ricette.png" width="31%" alt="Roast recipes and extraction guide in light mode">
   <img src="docs/Bussola.png" width="31%" alt="Taste compass and suggested adjustment">
 </p>
 
