@@ -13,7 +13,7 @@ export function rangeChart(roast, dose, out, preview = false, best) {
   return `<div class="range-chart">
     ${ratio ? `<div class="reading"><strong>${n(dose)} → ${n(out)} g</strong><span>1:${n(ratio)} · ${status}</span></div>` : ""}
     <div class="scale">
-      <div class="ends"><span aria-label="Troppo acido? Prova a estrarre qualche grammo in più.">Troppo acido? →</span><span aria-label="Troppo amaro? Prova a fermarti prima.">← Troppo amaro?</span></div>
+      <div class="ends"><span>Acido</span><span>Amaro</span></div>
       <div class="track" aria-hidden="true"><div class="band" style="left:${position(low)}%;width:${(high - low) * 40}%"></div>
         <i class="reference" style="left:${position(start)}%">▼</i>
         ${personal >= 1 && personal <= 3.5 ? `<i class="reference personal" style="left:${position(personal)}%">★</i>` : ""}
