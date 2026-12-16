@@ -26,10 +26,10 @@ Incidentally, it has no idea whether 20 is finer or coarser on your grinder. Nei
 
 ## Four tabs, because I have to use this before coffee
 
-- **Brew** starts with the last shot for that coffee. Change what changed, tap a taste, save. There's a timer if you need it. The weight in the cup is optional.
+- **Brew** starts with the last shot for that coffee. Change what changed, tap a taste, save. There's a timer if you need it. Drag the target slider to plan the next shot without rewriting the last one. The weight in the cup is optional.
 - **History** lets you compare shots and find the one you should have written down. Mark it *Perfetto* and you can load it again.
 - **Coffee** keeps each bag's recipe and history separate. A name and roast level will do. Unknown is a perfectly respectable roast level.
-- **Tools** has a ratio calculator, roast starting points and a taste compass. The chart shows where your shot landed by weight. You still have to drink it.
+- **Tools** has a ratio calculator, roast starting points and a taste compass. Try a different yield or water temperature without changing the diary. You still have to drink it.
 
 ## Install
 
@@ -41,7 +41,7 @@ The diary, recommendations and tools work offline. Everything lives on your devi
 
 On Android you can sign in with an eligible ChatGPT account to read a bag label or ask the Coach about recent shots. No API key or home server required. Usage counts against your plan and may use credits. A roast guessed from a photo is editable for reasons that become obvious under kitchen lighting.
 
-Photo recognition sends the selected image. With your permission the Coach sends coffee details, equipment settings, up to ten recent shots including notes, the best recipe, the latest recommendation and the conversation. Skip sign-in to keep the whole routine offline.
+Photo recognition sends the selected image. With your permission the Coach sends coffee details, equipment settings, up to ten recent shots including notes, the best recipe, the latest recommendation and up to five previous exchanges in this chat. Switching tabs or saving the coffee clears the chat. Skip sign-in to keep the whole routine offline.
 
 ## Run it locally
 

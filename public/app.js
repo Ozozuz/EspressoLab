@@ -21,17 +21,10 @@ const actions = {
   save(next) {
     persist(next);
     if (
+      next.shots !== state.shots ||
       next.settings.basket !== state.settings.basket ||
       next.coffees.find((c) => c.id === next.activeId) !==
         state.coffees.find((c) => c.id === state.activeId)
-    )
-      resetBrew();
-    if (
-      next.shots !== state.shots &&
-      !(
-        next.shots.length === state.shots.length + 1 &&
-        state.shots.every((shot, i) => shot === next.shots[i])
-      )
     )
       resetBrew();
     state = next;

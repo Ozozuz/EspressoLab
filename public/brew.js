@@ -3,7 +3,6 @@ import { rangeChart } from "./guide.js";
 import { recommend, favorite, starts } from "./engine.js";
 let draft = null,
   draftCoffee = null,
-  result = null,
   running = null;
 import { tastes, formatNumber } from "./it.js";
 export function stopTimer() {
@@ -13,7 +12,6 @@ export function stopTimer() {
 export function resetBrew() {
   draft = null;
   draftCoffee = null;
-  result = null;
   if (running) clearInterval(running.id);
   running = null;
 }
@@ -49,9 +47,8 @@ export function renderBrew(root, state, actions) {
     if (!draft.grind) draft.grind = state.shots.at(-1)?.grind ?? "";
     if (!draft.dose) draft.dose = state.settings?.basket || "";
     draftCoffee = coffee.id;
-    result = null;
   }
-  if (!result && last) result = recommend(last, coffee, shots.slice(0, -1));
+  const result = last && recommend(last, coffee, shots.slice(0, -1));
   const field = (key, label, unit, ico, step) =>
     `<div class="measure"><div class="measure-label">${icon(ico)}<span>${label}</span></div><div class="measure-control"><button type="button" class="step" data-step="${key}" data-delta="-1" aria-label="Diminuisci ${label}">${icon("minus")}</button><div class="measure-input"><input aria-label="${label}" name="${key}" type="${key === "grind" ? "text" : "number"}" ${key === "grind" ? 'inputmode="text"' : `inputmode="decimal" min="0" step="${step}"`} value="${esc(draft[key])}" placeholder="—"><span>${unit}</span></div><button type="button" class="step" data-step="${key}" data-delta="1" aria-label="Aumenta ${label}">${icon("plus")}</button></div></div>`;
   root.innerHTML = `<div class="brew-layout"><div class="brew-main">
@@ -239,6 +236,7 @@ export function renderBrew(root, state, actions) {
     actions.toast("Ricetta preferita caricata");
   });
   root.querySelector("#save-shot").onclick = () => {
+    if (running) root.querySelector("#stopwatch").click();
     const time = Number(draft.time),
       dose = Number(draft.dose),
       out = draft.out === "" ? null : Number(draft.out);
@@ -267,8 +265,6 @@ export function renderBrew(root, state, actions) {
       taste: draft.taste,
       note: draft.note.trim(),
     };
-    result = recommend(shot, coffee, shots);
-    draft = initial(coffee, [shot]);
     try {
       actions.save({ ...state, shots: [...state.shots, shot] });
       actions.toast("Estrazione salvata");
