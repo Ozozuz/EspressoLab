@@ -12,14 +12,14 @@ export function rangeChart(roast, dose, out, preview = false, best) {
   const status = short ? "Più corto" : long ? "Più lungo" : "In fascia";
   return `<div class="range-chart">
     ${ratio ? `<div class="reading"><strong>${n(dose)} → ${n(out)} g</strong><span>1:${n(ratio)} · ${status}</span></div>` : ""}
-    <div class="scale" aria-hidden="true">
-      <div class="ends"><span>← Resa minore</span><span>Resa maggiore →</span></div>
-      <div class="track"><div class="band" style="left:${position(low)}%;width:${(high - low) * 40}%"></div>
+    <div class="scale">
+      <div class="ends"><span aria-label="Troppo acido? Prova a estrarre qualche grammo in più.">Troppo acido? →</span><span aria-label="Troppo amaro? Prova a fermarti prima.">← Troppo amaro?</span></div>
+      <div class="track" aria-hidden="true"><div class="band" style="left:${position(low)}%;width:${(high - low) * 40}%"></div>
         <i class="reference" style="left:${position(start)}%">▼</i>
         ${personal >= 1 && personal <= 3.5 ? `<i class="reference personal" style="left:${position(personal)}%">★</i>` : ""}
         ${ratio ? `<i class="marker${preview ? " preview" : ""}" style="left:${position(ratio)}%"></i>` : ""}
       </div>
-      <div class="ends ticks">${[1, 1.5, 2, 2.5, 3, 3.5].map((x) => `<span>1:${n(x)}</span>`).join("")}</div>
+      <div class="ends ticks" aria-hidden="true">${[1, 1.5, 2, 2.5, 3, 3.5].map((x) => `<span>1:${n(x)}</span>`).join("")}</div>
     </div>
     <div class="legend"><i></i><b>${n(low * dose)}–${n(high * dose)} g</b> · 1:${n(low)}–1:${n(high)} <span>${roast === "Sconosciuta" ? "Generica" : roast}</span></div>
     <p>▼ Partenza 1:${n(start)} · ${n(start * dose)} g${personal ? `<br>★ Preferita 1:${n(personal)} · ${n(personal * dose)} g con questa dose${personal < 1 || personal > 3.5 ? " (fuori scala)" : ""}` : ""}</p>

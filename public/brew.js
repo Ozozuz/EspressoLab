@@ -48,31 +48,27 @@ export function renderBrew(root, state, actions) {
     if (!draft.dose) draft.dose = state.settings?.basket || "";
     draftCoffee = coffee.id;
   }
+  draft.grind = String(draft.grind).replace(",", ".");
+  if (!/^\d+(?:\.\d+)?$/.test(draft.grind)) draft.grind = "";
   const result = last && recommend(last, coffee, shots.slice(0, -1));
   const field = (key, label, unit, ico, step) =>
-    `<div class="measure"><div class="measure-label">${icon(ico)}<span>${label}</span></div><div class="measure-control"><button type="button" class="step" data-step="${key}" data-delta="-1" aria-label="Diminuisci ${label}">${icon("minus")}</button><div class="measure-input"><input aria-label="${label}" name="${key}" type="${key === "grind" ? "text" : "number"}" ${key === "grind" ? 'inputmode="text"' : `inputmode="decimal" min="0" step="${step}"`} value="${esc(draft[key])}" placeholder="—"><span>${unit}</span></div><button type="button" class="step" data-step="${key}" data-delta="1" aria-label="Aumenta ${label}">${icon("plus")}</button></div></div>`;
+    `<div class="measure"><div class="measure-label">${icon(ico)}<span>${label}</span></div><div class="measure-control"><button type="button" class="step" data-step="${key}" data-delta="-1" aria-label="Diminuisci ${label}">${icon("minus")}</button><div class="measure-input"><input aria-label="${label}" name="${key}" type="number" inputmode="${key === "time" ? "numeric" : "decimal"}" min="0" step="${step}" value="${esc(draft[key])}" placeholder="—"><span>${unit}</span></div><button type="button" class="step" data-step="${key}" data-delta="1" aria-label="Aumenta ${label}">${icon("plus")}</button></div></div>`;
   root.innerHTML = `<div class="brew-layout"><div class="brew-main">
     <div class="brew-heading">
       <div><h1>${esc(coffee.name)}</h1>
       <button id="choose-coffee">${coffee.roast === "Sconosciuta" ? "Cambia caffè" : "Tostatura " + coffee.roast.toLowerCase()} ${icon("chevron")}</button></div>
       <img src="./espresso.svg" alt="">
     </div>
-    <button id="recent"></button>
     <div class="measure-grid">
-      ${field("grind", "Macinatura", "", "grinder", 1)}
+      ${field("grind", "Macinatura", "", "grinder", 0.5)}
       ${field("time", "Tempo", "s", "clock", 1)}
       ${field("dose", "Dose", "g", "scale", 0.1)}
       ${field("out", "In tazza", "g", "cup", 0.1)}
     </div>
     <div class="brew-meta"><span id="ratio">${ratio(draft)}</span><button id="stopwatch">${icon("clock")} <span>Avvia cronometro</span></button></div>
-    <div class="row taste-heading"><h2>Assaggio</h2><button id="guide">Guida al gusto ${icon("arrow")}</button></div>
-    <div class="taste-grid">${tastes.map(([name, ico]) => `<button data-taste="${name}" class="taste" aria-pressed="${draft.taste === name}">${icon(ico)}<span>${name}</span></button>`).join("")}</div>
-    <details ${draft.note ? "open" : ""}><summary class="note-label">${icon("note")} Note</summary>
-      <textarea id="note" rows="2" placeholder="Profumi, corpo, retrogusto…">${esc(draft.note)}</textarea></details>
-    <button class="primary save-shot" id="save-shot">Salva estrazione ${icon("arrow")}</button>
   </div>
-  <aside class="brew-aside">
-    <div class="row"><h2>Prossima estrazione</h2>${last ? `<button id="see-history" aria-label="Vedi storico">${icon("history")}</button>` : ""}</div>
+  <details class="brew-aside" open>
+    <summary id="recent">Prepara estrazione</summary>
     <p id="adjustment" aria-live="polite"></p>
     <div id="brew-chart"></div>
     <div id="plan">
@@ -83,13 +79,16 @@ export function renderBrew(root, state, actions) {
     </div>
     ${last ? `<p><b>Ultima salvata · ${esc(last.taste)}</b><br>${formatNumber(last.dose)} g → ${last.out == null ? "—" : formatNumber(last.out) + " g"} · ${formatNumber(last.time)} s · Macinatura ${esc(last.grind)}</p>` : ""}
     ${fav ? `<section class="aside-favorite"><h2>${icon("star")} Preferita</h2><p>${formatNumber(fav.dose)} g → ${fav.out == null ? "—" : formatNumber(fav.out) + " g"} · ${formatNumber(fav.time)} s</p><button id="use-favorite">Usa questa ricetta ${icon("arrow")}</button></section>` : ""}
+    ${last ? `<button id="see-history">Vedi storico ${icon("history")}</button>` : ""}
     <button id="recipes">Ricette per tostatura ${icon("arrow")}</button>
-  </aside></div>`;
-  root
-    .querySelector("#recent")
-    ?.addEventListener("click", () =>
-      root.querySelector(".brew-aside").scrollIntoView(),
-    );
+  </details>
+  <div class="brew-log">
+    <div class="row taste-heading"><h2>Assaggio</h2><button id="guide">Guida al gusto ${icon("arrow")}</button></div>
+    <div class="taste-grid">${tastes.map(([name, ico]) => `<button data-taste="${name}" class="taste" aria-pressed="${draft.taste === name}">${icon(ico)}<span>${name}</span></button>`).join("")}</div>
+    <details ${draft.note ? "open" : ""}><summary class="note-label">${icon("note")} Note</summary>
+      <textarea id="note" rows="2" placeholder="Profumi, corpo, retrogusto…">${esc(draft.note)}</textarea></details>
+    <button class="primary save-shot" id="save-shot">Salva estrazione ${icon("arrow")}</button>
+  </div></div>`;
   root.querySelector("#recipes").onclick = () => actions.go("tools");
   root.querySelector("#guide").onclick = () => {
     actions.go("tools");
@@ -101,7 +100,7 @@ export function renderBrew(root, state, actions) {
   function preview() {
     const grams = +target.value, diff = grams - Number(draft.out);
     const weight = formatNumber(grams) + " g";
-    root.querySelector("#recent").innerHTML = `<span>Obiettivo · ${weight}</span>Regola ${icon("down")}`;
+    root.querySelector("#recent").innerHTML = `<span>Prepara estrazione</span>${weight} ${icon("down")}`;
     root.querySelector("#target-weight").textContent = weight;
     target.setAttribute("aria-valuetext", weight);
     const marker = root.querySelector("#goal");
@@ -127,7 +126,7 @@ export function renderBrew(root, state, actions) {
     const help = root.querySelector("#adjustment");
     help.textContent = "";
     if (!(dose > 0)) {
-      root.querySelector("#recent").textContent = "Inserisci la dose";
+      root.querySelector("#recent").textContent = "Prepara estrazione · inserisci la dose";
       return;
     }
     const tip = draft.taste ? recommend(draft, coffee, shots)
@@ -159,20 +158,12 @@ export function renderBrew(root, state, actions) {
           el = root.querySelector(`[name="${key}"]`),
           value = el.value.trim(),
           delta = Number(b.dataset.delta),
-          step = key === "grind" ? 0.5 : key === "time" ? 1 : 0.1;
-        if (
-          key === "grind" &&
-          value !== "" &&
-          !/^-?\d+(?:[.,]\d+)?$/.test(value)
-        ) {
-          actions.toast("Inserisci un valore numerico per usare + e −");
-          return;
-        }
+          step = Number(el.step);
         el.value = String(
           Math.max(
             0,
             Math.round(
-              ((Number(value.replace(",", ".")) || 0) + delta * step) * 10,
+              ((Number(value) || 0) + delta * step) * 10,
             ) / 10,
           ),
         );
@@ -240,7 +231,7 @@ export function renderBrew(root, state, actions) {
     const time = Number(draft.time),
       dose = Number(draft.dose),
       out = draft.out === "" ? null : Number(draft.out);
-    if (!String(draft.grind).trim()) {
+    if (!String(draft.grind).trim() || !Number.isFinite(+draft.grind) || +draft.grind < 0) {
       actions.toast("Inserisci la macinatura");
       return;
     }

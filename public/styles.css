@@ -375,9 +375,7 @@ details[open] .note-label:after {
   justify-content: space-between;
 }
 .brew-aside {
-  margin-top: 28px;
-  border-top: 1px solid var(--ink);
-  padding-top: 16px;
+  margin: 8px 0 18px;
 }
 .brew-aside p {
   margin: 6px 0;
@@ -470,11 +468,14 @@ details[open] .note-label:after {
   .brew-heading {
     padding-top: 0;
   }
+  .brew-layout { row-gap: 0; align-items: start; grid-template-rows: auto 1fr; }
   .brew-aside {
+    grid-column: 1;
+    grid-row: 1 / 3;
     margin-top: 0;
-    padding: 12px 0 0 12%;
+    padding: 0;
     border-top: none;
-    border-left: 1px solid var(--line);
+    border-left: none;
   }
   .measure {
     padding: 16px;
@@ -544,11 +545,14 @@ details[open] .note-label:after {
 #recent svg {
   width: 17px;
 }
-@media (min-width: 900px) {
-  #recent {
-    display: none;
-  }
+#recent {
+  align-items: center;
+  min-height: 48px;
+  color: var(--accent);
+  font-weight: 650;
+  gap: 8px;
 }
+.brew-aside[open] #recent svg { transform: rotate(180deg); }
 
 @supports (appearance: base-select) {
   select, select::picker(select) {
