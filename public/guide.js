@@ -13,7 +13,7 @@ export function rangeChart(roast, dose, out, preview = false, best) {
   return `<div class="range-chart">
     ${ratio ? `<div class="reading"><strong>${n(dose)} → ${n(out)} g</strong><span>1:${n(ratio)} · ${status}</span></div>` : ""}
     <div class="scale" aria-hidden="true">
-      <div class="ends"><span>← Meno in tazza</span><span>Più in tazza →</span></div>
+      <div class="ends"><span>← Resa minore</span><span>Resa maggiore →</span></div>
       <div class="track"><div class="band" style="left:${position(low)}%;width:${(high - low) * 40}%"></div>
         <i class="reference" style="left:${position(start)}%">▼</i>
         ${personal >= 1 && personal <= 3.5 ? `<i class="reference personal" style="left:${position(personal)}%">★</i>` : ""}
@@ -24,7 +24,7 @@ export function rangeChart(roast, dose, out, preview = false, best) {
     <div class="legend"><i></i><b>${n(low * dose)}–${n(high * dose)} g</b> · 1:${n(low)}–1:${n(high)} <span>${roast === "Sconosciuta" ? "Generica" : roast}</span></div>
     <p>▼ Partenza 1:${n(start)} · ${n(start * dose)} g${personal ? `<br>★ Preferita 1:${n(personal)} · ${n(personal * dose)} g con questa dose${personal < 1 || personal > 3.5 ? " (fuori scala)" : ""}` : ""}</p>
     ${ratio && (short || long) ? `<p>${n(Math.abs((short ? low : high) * dose - out))} g ${short ? "sotto" : "oltre"} la fascia di partenza.</p>` : ""}
-    ${!ratio && !preview ? "<p>Per vedere il tuo punto sulla scala, registra il peso in tazza.</p>" : ""}
+    ${!ratio && !preview ? "<p>Resa non registrata per questa estrazione.</p>" : ""}
     ${ratio && (ratio < 1 || ratio > 3.5) ? "<p>Rapporto fuori scala. Il punto indica il limite del grafico.</p>" : ""}
   </div>`;
 }
@@ -33,7 +33,7 @@ export const sensations = {
   Acido: [
     "Limone acerbo",
     "Una punta aspra che fa salivare. Se copre la dolcezza e sparisce subito, può mancare estrazione.",
-    "Lascia scendere 2 g in più in tazza, a parità di dose e macinatura.",
+    "Aumenta la resa di 2 g, a parità di dose e macinatura.",
   ],
   Amaro: [
     "Cacao amaro",

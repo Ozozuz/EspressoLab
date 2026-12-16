@@ -94,12 +94,6 @@ export function renderTools(root, state) {
           ${recipes(dose, roast)}
           <p>Le temperature si riferiscono all’acqua durante l’erogazione. <a href="#water">Come cambia il gusto?</a></p>
         </section>
-        <section class="tools-last">
-          <h2>${last ? "Ultima estrazione" : "La tua fascia di partenza"}</h2>
-          ${last ? `<p><b>${esc(last.taste)}</b> · ${n(last.time)} s · ${n(dose)} g nel filtro</p>` : ""}
-          ${rangeChart(roast, dose, last?.out, false, favorite(shots))}
-          <p>La cornice indica l’intervallo consigliato${roast === "Sconosciuta" ? " quando la tostatura è sconosciuta" : " per la tostatura " + roast.toLowerCase()}. La scala confronta i pesi, non misura quanto caffè si è sciolto.</p>
-        </section>
         <section id="tools-extraction">
           <h2>Durante l’erogazione</h2>
           <div class="flavours">
@@ -113,7 +107,7 @@ export function renderTools(root, state) {
       <div>
         <section id="tools-calculator">
           <h2>Simula una ricetta</h2>
-          <p>Modifica un valore alla volta. Il diario resta invariato.</p>
+          <p>Modifica un valore alla volta. La resa è il peso dell’espresso in tazza. La simulazione non modifica il diario.</p>
           <label class="row">Tostatura<select id="tool-roast2">${Object.keys(
             ranges,
           )
@@ -123,14 +117,14 @@ export function renderTools(root, state) {
             .join("")}</select></label>
           <p id="roast-effect"></p>
           <label>Dose nel filtro <b id="dose-value"></b><input type="range" id="tool-dose" min="${Math.min(dose, 8)}" max="${Math.max(dose, 25)}" step="0.1" value="${dose}"></label>
-          <label>Rapporto dose / tazza <b id="ratio-value"></b><input type="range" id="tool-ratio" min="1" max="3.5" step="0.05" value="${initialRatio}"></label>
+          <label>Rapporto tra dose e resa <b id="ratio-value"></b><input type="range" id="tool-ratio" min="1" max="3.5" step="0.05" value="${initialRatio}"></label>
           <div class="tools-ratio" aria-live="polite"></div>
           <p id="yield-effect" aria-live="polite"></p>
           <label>Macinatura <b id="grind-value"></b><input type="range" id="tool-grind" min="0" max="2" step="1" value="1"></label>
           <p id="grind-effect"></p>
           <div id="water">
             <h3>Temperatura dell’acqua</h3>
-            <p>Il calore può cambiare la velocità con cui le sostanze del caffè si sciolgono nell’acqua. Una tostatura chiara tende a cedere meno facilmente i suoi aromi, perciò spesso si parte con acqua più calda.</p>
+            <p>La temperatura dell’acqua può modificare la velocità di estrazione dei composti aromatici. Una tostatura chiara tende a cedere meno facilmente i suoi aromi, perciò spesso si parte con acqua più calda.</p>
             <label>Acqua in erogazione <b id="temp-value"></b><input type="range" id="tool-temp" min="85" max="98" step="1"></label>
             <p id="temp-effect" aria-live="polite"></p>
             <p>Prima trova il peso in tazza che preferisci. Poi cambia solo la temperatura, lasciando invariati dose, macinatura e peso in tazza. Se la macchina non è regolabile, lavora sul peso in tazza.</p>
@@ -169,7 +163,7 @@ export function renderTools(root, state) {
         ? `La tazza tende a essere più diluita. Se senti amaro, fermati prima, a ${n(high * d)} g.`
         : r < low
           ? `Il sorso tende a essere più intenso. Se senti aspro, lascia scendere il caffè fino a ${n(low * d)} g.`
-          : "Sei nella fascia di partenza. Sposta il rapporto a destra per raccogliere più caffè. L’acqua può estrarre più aromi e il sorso diventa più diluito.";
+          : "Rapporto nella fascia orientativa. A dose costante, una resa maggiore tende a ridurre la concentrazione e può attenuare l’asprezza.";
     for (const id of ["grind", "dose", "ratio", "temp"])
       el("tool-" + id).setAttribute(
         "aria-valuetext",

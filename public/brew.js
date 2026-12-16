@@ -1,6 +1,6 @@
 import { esc, icon } from "./ui.js";
 import { rangeChart } from "./guide.js";
-import { recommend, favorite } from "./engine.js";
+import { recommend, favorite, starts } from "./engine.js";
 let draft = null,
   draftCoffee = null,
   result = null,
@@ -46,6 +46,7 @@ export function renderBrew(root, state, actions) {
   }
   if (draftCoffee !== coffee.id) {
     draft = initial(coffee, shots);
+    if (!draft.grind) draft.grind = state.shots.at(-1)?.grind ?? "";
     if (!draft.dose) draft.dose = state.settings?.basket || "";
     draftCoffee = coffee.id;
     result = null;
@@ -59,7 +60,7 @@ export function renderBrew(root, state, actions) {
       <button id="choose-coffee">${coffee.roast === "Sconosciuta" ? "Cambia caffè" : "Tostatura " + coffee.roast.toLowerCase()} ${icon("chevron")}</button></div>
       <img src="./espresso.svg" alt="">
     </div>
-    ${last ? `<button id="recent">${result.out != null ? "Prova " + formatNumber(result.out) + " g in tazza" : "Rivedi l’ultima estrazione"} ${icon("down")}</button>` : ""}
+    <button id="recent"></button>
     <div class="measure-grid">
       ${field("grind", "Macinatura", "", "grinder", 1)}
       ${field("time", "Tempo", "s", "clock", 1)}
@@ -74,10 +75,16 @@ export function renderBrew(root, state, actions) {
     <button class="primary save-shot" id="save-shot">Salva estrazione ${icon("arrow")}</button>
   </div>
   <aside class="brew-aside">
-    <div class="row"><h2>La tua tazza</h2>${last ? `<button id="see-history" aria-label="Vedi storico">${icon("history")}</button>` : ""}</div>
-    <div id="brew-chart" aria-live="polite"></div>
+    <div class="row"><h2>Prossima estrazione</h2>${last ? `<button id="see-history" aria-label="Vedi storico">${icon("history")}</button>` : ""}</div>
+    <p id="adjustment" aria-live="polite"></p>
+    <div id="brew-chart"></div>
+    <div id="plan">
+      <label for="target">Obiettivo sulla bilancia · <b id="target-weight"></b></label>
+      <input id="target" type="range" step="0.1">
+      <p id="comparison" aria-live="polite"></p>
+      <button id="apply-advice" class="secondary"></button>
+    </div>
     ${last ? `<p><b>Ultima salvata · ${esc(last.taste)}</b><br>${formatNumber(last.dose)} g → ${last.out == null ? "—" : formatNumber(last.out) + " g"} · ${formatNumber(last.time)} s · Macinatura ${esc(last.grind)}</p>` : ""}
-    ${result ? `<section class="advice-card"><h2>${esc(result.title)}</h2><p>${esc(result.reason)}</p>${result.out != null ? `<button class="secondary" id="apply-advice">Usa ${formatNumber(result.out)} g</button>` : ""}</section>` : ""}
     ${fav ? `<section class="aside-favorite"><h2>${icon("star")} Preferita</h2><p>${formatNumber(fav.dose)} g → ${fav.out == null ? "—" : formatNumber(fav.out) + " g"} · ${formatNumber(fav.time)} s</p><button id="use-favorite">Usa questa ricetta ${icon("arrow")}</button></section>` : ""}
     <button id="recipes">Ricette per tostatura ${icon("arrow")}</button>
   </aside></div>`;
@@ -92,17 +99,59 @@ export function renderBrew(root, state, actions) {
     document.querySelector("#tools-compass").scrollIntoView();
   };
   root.querySelector("#choose-coffee").onclick = () => actions.go("coffee");
+  const target = root.querySelector("#target");
+  const apply = root.querySelector("#apply-advice");
+  function preview() {
+    const grams = +target.value, diff = grams - Number(draft.out);
+    const weight = formatNumber(grams) + " g";
+    root.querySelector("#recent").innerHTML = `<span>Obiettivo · ${weight}</span>Regola ${icon("down")}`;
+    root.querySelector("#target-weight").textContent = weight;
+    target.setAttribute("aria-valuetext", weight);
+    const marker = root.querySelector("#goal");
+    marker.style.left = Math.max(0, Math.min(100, (grams / draft.dose - 1) * 40)) + "%";
+    const change = !(draft.out > 0) ? "Ferma l’erogazione al peso indicato."
+      : Math.abs(diff) < 0.05 ? "Hai già impostato questo peso."
+      : diff < 0 ? `Fermati ${formatNumber(-diff)} g prima. Può ridurre l’amaro e dare più corpo.`
+      : `Estrai ${formatNumber(diff)} g in più. Può attenuare l’asprezza e ridurre il corpo.`;
+    root.querySelector("#comparison").textContent = `Rapporto 1:${formatNumber(grams / draft.dose)} · ${change}`;
+    apply.textContent = "Inserisci " + weight + " nel modulo";
+    apply.disabled = Math.abs(diff) < 0.05;
+  }
+  target.oninput = () => {
+    draft.goal = +target.value;
+    preview();
+  };
   function updateWeights() {
+    const dose = +draft.dose;
     root.querySelector("#ratio").textContent = ratio(draft);
-    root.querySelector("#brew-chart").innerHTML =
-      brewChart(coffee.roast, Number(draft.dose), Number(draft.out), fav);
+    const chart = root.querySelector("#brew-chart");
+    chart.innerHTML = brewChart(coffee.roast, dose, Number(draft.out), fav);
+    root.querySelector("#plan").hidden = !(dose > 0);
+    const help = root.querySelector("#adjustment");
+    help.textContent = "";
+    if (!(dose > 0)) {
+      root.querySelector("#recent").textContent = "Inserisci la dose";
+      return;
+    }
+    const tip = draft.taste ? recommend(draft, coffee, shots)
+      : last && dose === +last.dose && +draft.out === +last.out && draft.grind === last.grind ? result : null;
+    help.textContent = tip ? "Consiglio · " + tip.title + ". " + tip.reason
+      : "Sposta il cursore per provare una resa diversa. Il peso nel modulo resta invariato.";
+    const goal = tip?.out ?? (draft.out > 0 ? +draft.out :
+      fav?.out ? dose * fav.out / fav.dose : dose * starts[coffee.roast]);
+    target.min = Math.min(dose, goal);
+    target.max = Math.max(dose * 3.5, goal);
+    target.value = draft.goal ?? goal;
+    chart.querySelector(".track").insertAdjacentHTML("beforeend", '<i id="goal"></i>');
+    preview();
   }
   updateWeights();
   root.querySelectorAll("input[name]").forEach(
     (el) =>
       (el.oninput = () => {
         draft[el.name] = el.value;
-        if (el.name === "dose" || el.name === "out") updateWeights();
+        if (el.name === "dose" || el.name === "out") delete draft.goal;
+        if (el.name !== "time" || draft.taste) updateWeights();
       }),
   );
   root.querySelector("#note").oninput = (e) => (draft.note = e.target.value);
@@ -113,7 +162,7 @@ export function renderBrew(root, state, actions) {
           el = root.querySelector(`[name="${key}"]`),
           value = el.value.trim(),
           delta = Number(b.dataset.delta),
-          step = key === "dose" || key === "out" ? 0.1 : 1;
+          step = key === "grind" ? 0.5 : key === "time" ? 1 : 0.1;
         if (
           key === "grind" &&
           value !== "" &&
@@ -137,6 +186,8 @@ export function renderBrew(root, state, actions) {
     (b) =>
       (b.onclick = () => {
         draft.taste = b.dataset.taste;
+        delete draft.goal;
+        updateWeights();
         root.querySelectorAll("[data-taste]").forEach((x) => {
           x.classList.toggle("selected", x === b);
           x.setAttribute("aria-pressed", String(x === b));
@@ -150,6 +201,7 @@ export function renderBrew(root, state, actions) {
       draft.time = Math.max(1, Math.round((Date.now() - running.start) / 1000));
       running = null;
       root.querySelector('[name="time"]').value = draft.time;
+      if (draft.taste) updateWeights();
       b.querySelector("span").textContent = "Avvia cronometro";
     } else {
       const start = Date.now();
@@ -164,8 +216,9 @@ export function renderBrew(root, state, actions) {
     }
   };
   root.querySelector("#apply-advice")?.addEventListener("click", () => {
-    draft.out = result.out;
-    root.querySelector("[name=out]").value = result.out;
+    draft.out = +target.value;
+    delete draft.goal;
+    root.querySelector("[name=out]").value = draft.out;
     updateWeights();
     root.querySelector("[name=out]").scrollIntoView({ block: "center" });
     actions.toast("Peso in tazza aggiornato");
@@ -174,6 +227,7 @@ export function renderBrew(root, state, actions) {
     .querySelector("#see-history")
     ?.addEventListener("click", () => actions.go("history"));
   root.querySelector("#use-favorite")?.addEventListener("click", () => {
+    delete draft.goal;
     Object.assign(draft, {
       grind: fav.grind,
       time: fav.time,
@@ -214,7 +268,7 @@ export function renderBrew(root, state, actions) {
       note: draft.note.trim(),
     };
     result = recommend(shot, coffee, shots);
-    draft = { ...draft, taste: "", note: "" };
+    draft = initial(coffee, [shot]);
     try {
       actions.save({ ...state, shots: [...state.shots, shot] });
       actions.toast("Estrazione salvata");
@@ -236,10 +290,6 @@ export function brewChart(roast, dose, out, fav) {
   const basis = roast === "Sconosciuta"
     ? "Tostatura sconosciuta · fascia generica"
     : "Tostatura " + roast.toLowerCase();
-  const hint = out > 0
-    ? "Il punto indica il peso che hai inserito."
-    : "Inserisci il peso in tazza per vedere il punto.";
-  return `<p>${basis} · la cornice indica la fascia orientativa per ${formatNumber(dose)} g di macinato. ${hint}</p>
-    ${rangeChart(roast, dose, out, true, fav)}
-    <p>Troppo aspro? Prova a raccogliere più caffè. Troppo amaro? Fermati prima. Mantieni dose e macinatura.</p>`;
+  return `<p>${basis} · ${out > 0 ? "● Resa inserita · " : ""}◆ Obiettivo</p>
+    ${rangeChart(roast, dose, out, true, fav)}`;
 }

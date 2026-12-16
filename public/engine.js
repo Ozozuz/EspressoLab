@@ -109,10 +109,10 @@ export function recommend(shot, coffee, prior = []) {
       : "";
   const mechanism =
     shot.taste === "Acido"
-      ? "Allungando la tazza puoi attenuare l’acidità."
+      ? "Aumentare la resa può attenuare l’asprezza."
       : shot.taste === "Amaro"
-        ? "Accorciando la tazza puoi ridurre l’amaro."
-        : "Accorciando la tazza puoi dare più corpo al caffè.";
+        ? "Ridurre la resa può attenuare l’amaro."
+        : "Una resa minore può dare più corpo all’espresso.";
   return {
     title: `Fermati a ${target} g in tazza`,
     reason: `${mechanism} Il rapporto passa da 1:${n(out / dose)} a 1:${n(target / dose)}.${liked && target === Math.round(liked.out) ? " Resa già apprezzata con stessa dose e macinatura." : ""} Lascia invariate dose e macinatura.${fast}`,

@@ -540,6 +540,7 @@ details[open] .note-label:after {
   justify-content: space-between;
   padding: 0 12px;
 }
+#recent span { margin-right: auto; }
 #recent svg {
   width: 17px;
 }
@@ -591,4 +592,25 @@ details[open] .note-label:after {
     order: 1;
     margin-left: auto;
   }
+}
+#goal {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  z-index: 3;
+}
+#target {
+  width: 100%;
+  margin: 0;
+  height: 44px;
+}
+#plan {
+  padding-bottom: 14px;
+}
+#target-weight {
+  color: var(--accent);
 }
